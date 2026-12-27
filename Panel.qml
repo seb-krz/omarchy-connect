@@ -2,6 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+// Qt 6.12's QtQuick has its own Color type, which shadows the bare name.
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -155,8 +157,8 @@ Panel {
   // Popup content sits on the panel surface, not the wallpaper, so it takes the
   // theme foreground. barForeground shifts with the wallpaper when the bar is
   // transparent and goes unreadable on the dark panel (issue #1).
-  readonly property color fg: root.bar ? root.bar.foreground : Color.foreground
-  readonly property color urgentColor: root.bar ? root.bar.urgent : Color.urgent
+  readonly property color fg: root.bar ? root.bar.foreground : Commons.Color.foreground
+  readonly property color urgentColor: root.bar ? root.bar.urgent : Commons.Color.urgent
 
   readonly property var primary: svc.primaryDevice
   readonly property bool backendReady: svc.backendState === "ready"
@@ -289,43 +291,17 @@ Panel {
   }
 
   // ---- bar position ----
-  readonly property string barSection: {
-    var sh = root.bar && root.bar.shell ? root.bar.shell : null
-    var cfg = sh ? sh.shellConfig : null
-    var layout = cfg && cfg.bar ? cfg.bar.layout : null
-    if (!layout) return "center"
-    var sections = ["left", "center", "right"]
-    for (var s = 0; s < sections.length; s++) {
-      var a = layout[sections[s]] || []
-      for (var i = 0; i < a.length; i++)
-        if (String((a[i] && a[i].id) || "").indexOf(root.moduleName) === 0) return sections[s]
-    }
-    return "center"
-  }
+  // Plugins get a read-only copy of the bar config, so the move itself goes
+  // through Omarchy's CLI, which carries the entry's settings along.
+  readonly property string barSection: Model.barSectionOf(
+    root.bar && root.bar.shell ? root.bar.shell.barConfig : null, root.moduleName)
 
   function moveToSection(name) {
-    if (!root.bar || !root.bar.shell || name === barSection) return
-    var moduleId = root.moduleName
-    root.bar.shell.mutateShellConfig(function (cfg) {
-      if (!cfg.bar) cfg.bar = {}
-      if (!cfg.bar.layout) cfg.bar.layout = {}
-      var layout = cfg.bar.layout
-      var entry = null
-      var sections = ["left", "center", "right"]
-      for (var s = 0; s < sections.length; s++) {
-        var a = layout[sections[s]] || []
-        for (var i = 0; i < a.length; i++) {
-          if (String((a[i] && a[i].id) || "").indexOf(moduleId) === 0) {
-            entry = a[i]
-            a.splice(i, 1)
-            break
-          }
-        }
-      }
-      if (!entry) entry = { id: moduleId }
-      if (!layout[name]) layout[name] = []
-      layout[name].push(entry)
-    })
+    if (name === barSection) return
+    // "Center" means beside the clock; the center box itself would push the
+    // clock off center.
+    var section = name === "center" ? "centerEnd" : name
+    Quickshell.execDetached(["omarchy", "bar", "move", root.moduleName, "--section", section])
   }
 
   readonly property string actionStatusText: {

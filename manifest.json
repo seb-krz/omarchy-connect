@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "seb-krz.omarchy-connect",
   "name": "Omarchy Connect",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "author": "seb-krz",
   "license": "MIT",
   "description": "Native KDE Connect integration: device status, battery, pairing, actions and remote file browsing",
@@ -19,6 +19,6 @@
     "description": "Native KDE Connect integration: device status, battery, pairing, actions and remote file browsing",
     "category": "System",
     "allowMultiple": false,
-    "defaultSection": "center"
+    "defaultSection": "centerEnd"
   }
 }
