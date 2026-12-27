@@ -237,3 +237,27 @@ assert.ok(restored2.indexOf("[Event/pairingRequest]") !== -1)
 // Action=None counts as suppressed (pre-existing user suppression detectable)
 assert.strictEqual(M.notifyrcPairingPopupSuppressed("[Event/pairingRequest]\nAction=None\n"), true)
 console.log("notifyrc tests passed")
+
+// ---- bar section lookup ----
+
+;(function () {
+  var id = "seb-krz.omarchy-connect"
+  function at(section, entry) {
+    var layout = { left: [{ id: "omarchy.menu" }], centerBegin: [], center: [], centerEnd: [], right: [], tray: [] }
+    layout[section] = layout[section].concat([entry || { id: id }])
+    return { layout: layout }
+  }
+  assert.strictEqual(M.barSectionOf(at("left"), id), "left")
+  assert.strictEqual(M.barSectionOf(at("right"), id), "right")
+  ;["centerBegin", "center", "centerEnd"].forEach(function (s) {
+    assert.strictEqual(M.barSectionOf(at(s), id), "center")
+  })
+  assert.strictEqual(M.barSectionOf(at("right", id), id), "right")
+  // The tray drawer is none of the three choices, and neither is "not found".
+  assert.strictEqual(M.barSectionOf(at("tray"), id), "")
+  assert.strictEqual(M.barSectionOf(at("left", { id: id + "-other" }), id), "")
+  ;[null, undefined, {}, { layout: null }, { layout: { left: [null] } }].forEach(function (bad) {
+    assert.strictEqual(M.barSectionOf(bad, id), "")
+  })
+  console.log("bar section tests passed")
+})()

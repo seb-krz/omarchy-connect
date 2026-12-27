@@ -393,6 +393,23 @@ function snapshotSummary(backendState, devices) {
   }, null, 2)
 }
 
+// Which of the panel's three position choices the widget currently sits in.
+// Omarchy splits the center into centerBegin/center/centerEnd; all count as
+// "center". "" when it is in the tray drawer or not in the layout.
+function barSectionOf(barConfig, id) {
+  var layout = barConfig && barConfig.layout
+  if (!layout) return ""
+  var choices = { left: "left", centerBegin: "center", center: "center", centerEnd: "center", right: "right" }
+  for (var section in choices) {
+    var entries = layout[section] || []
+    for (var i = 0; i < entries.length; i++) {
+      var entry = entries[i]
+      if (entry && (typeof entry === "string" ? entry : entry.id) === id) return choices[section]
+    }
+  }
+  return ""
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     parseCallResult: parseCallResult,
@@ -415,6 +432,7 @@ if (typeof module !== "undefined") {
     formatVerificationKey: formatVerificationKey,
     notifyrcPairingPopupSuppressed: notifyrcPairingPopupSuppressed,
     notifyrcGetPairingAction: notifyrcGetPairingAction,
-    notifyrcSetPairingAction: notifyrcSetPairingAction
+    notifyrcSetPairingAction: notifyrcSetPairingAction,
+    barSectionOf: barSectionOf
   }
 }
